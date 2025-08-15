@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VyapaarGPT - AI Business Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #FF9933, #138808);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="30" r="1.5" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="70" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="70" cy="80" r="2.5" fill="rgba(255,255,255,0.1)"/></svg>');
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .language-selector {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .chat-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            min-height: 400px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .send-btn, .generate-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .send-btn:hover, .generate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .chat-messages {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .user-message {
+            background: #e3f2fd;
+            margin-left: 20%;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background: #f1f8e9;
+            margin-right: 20%;
+            border-bottom-left-radius: 5px;
+        }
+
+        .content-generation {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .whatsapp { background: #25D366; color: white; }
+        .facebook { background: #1877F2; color: white; }
+        .twitter { background: #1DA1F2; color: white; }
+        .linkedin { background: #0A66C2; color: white; }
+        .instagram { background: #E4405F; color: white; }
+
+        .social-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .message {
+                margin-left: 5%;
+                margin-right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">🚀 VyapaarGPT</div>
+                <div class="tagline">स्थानिक भाषा में व्यापार, एक क्लिक में प्रचार</div>
+                
+                <div class="language-selector">
+                    <button class="lang-btn active" data-lang="en">English</button>
+                    <button class="lang-btn" data-lang="hi">हिंदी</button>
+                    <button class="lang-btn" data-lang="ta">தமிழ்</button>
+                    <button class="lang-btn" data-lang="te">తెలుగు</button>
+                    <button class="lang-btn" data-lang="bn">বাংলা</button>
+                    <button class="lang-btn" data-lang="gu">ગુજરાતી</button>
+                    <button class="lang-btn" data-lang="mr">मराठी</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="chat-container">
+                <h2 id="chat-title">Ask Business Questions • व्यापार संबंधी प्रश्न पूछें</h2>
+                
+                <div class="input-section">
+                    <input type="text" class="input-field" id="user-input" 
+                           placeholder="Ask about business tips, marketing strategies, financial advice... | व्यापार, मार्केटिंग, वित्त के बारे में पूछें...">
+                    <button class="send-btn" onclick="sendMessage()">Send</button>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="ai-message">
+                        <strong>VyapaarGPT:</strong> नमस्ते! मैं आपका व्यापारिक सहायक हूँ। आप अपनी भाषा में कोई भी व्यापार से संबंधित प्रश्न पूछ सकते हैं।<br><br>
+                        <em>Hello! I'm your business assistant. You can ask any business-related questions in your preferred language.</em>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>AI is thinking... AI सोच रहा है...</div>
+                </div>
+            </div>
+
+            <div class="content-generation">
+                <h2>📱 Social Media Content Generator</h2>
+                <p>Generate ready-to-post content for your business social media accounts</p>
+                
+                <div class="input-section">
+                    <input type="text" class="input-field" id="content-prompt" 
+                           placeholder="Describe what content you want (e.g., 'Diwali offer for my clothing store')">
+                    <button class="generate-btn" onclick="generateContent()">Generate</button>
+                </div>
+
+                <div class="content-grid" id="content-grid">
+                    <!-- Generated content will appear here -->
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🌐</div>
+                    <h3>Multi-Language Support</h3>
+                    <p>Ask questions in Hindi, Tamil, Telugu, Bengali, Gujarati, Marathi, or English</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">💡</div>
+                    <h3>Business Tips & Advice</h3>
+                    <p>Get personalized advice for your business growth and challenges</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📝</div>
+                    <h3>Content Creation</h3>
+                    <p>Generate social media posts, captions, and marketing content</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📱</div>
+                    <h3>One-Click Sharing</h3>
+                    <p>Share generated content directly to WhatsApp, Facebook, Instagram</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLanguage = 'en';
+        let conversationHistory = [];
+
+        // Language translations
+        const translations = {
+            en: {
+                chatTitle: "Ask Business Questions",
+                inputPlaceholder: "Ask about business tips, marketing strategies, financial advice...",
+                contentTitle: "Social Media Content Generator",
+                contentDesc: "Generate ready-to-post content for your business social media accounts",
+                contentPlaceholder: "Describe what content you want (e.g., 'Diwali offer for my clothing store')"
+            },
+            hi: {
+                chatTitle: "व्यापार संबंधी प्रश्न पूछें",
+                inputPlaceholder: "व्यापार, मार्केटिंग, वित्त के बारे में पूछें...",
+                contentTitle: "सोशल मीडिया कंटेंट जेनरेटर",
+                contentDesc: "अपने व्यापार के लिए सोशल मीडिया कंटेंट तैयार करें",
+                contentPlaceholder: "बताएं आप क्या कंटेंट चाहते हैं (जैसे 'मेरी कपड़ों की दुकान के लिए दिवाली ऑफर')"
+            }
+        };
+
+        // Language selector
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentLanguage = this.dataset.lang;
+                updateLanguage();
+            });
+        });
+
+        function updateLanguage() {
+            const trans = translations[currentLanguage] || translations.en;
+            document.getElementById('chat-title').textContent = trans.chatTitle;
+            document.getElementById('user-input').placeholder = trans.inputPlaceholder;
+            document.getElementById('content-prompt').placeholder = trans.contentPlaceholder;
+        }
+
+        // Send message function
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message to chat
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+
+            // Simulate AI response (in real implementation, this would call OpenAI API)
+            setTimeout(() => {
+                const response = generateBusinessResponse(message);
+                addMessage(response, 'ai');
+                document.getElementById('loading').style.display = 'none';
+            }, 1500);
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `<strong>You:</strong> ${text}`;
+            } else {
+                messageDiv.innerHTML = `<strong>VyapaarGPT:</strong> ${text}`;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function generateBusinessResponse(question) {
+            // Sample responses based on common business questions
+            const responses = {
+                marketing: [
+                    "Here are effective marketing strategies for your business: 1) Use social media consistently - post daily on Facebook/Instagram, 2) Offer seasonal discounts during festivals, 3) Partner with local influencers, 4) Create WhatsApp groups for customers, 5) Use local language in your advertisements.",
+                    "यहाँ आपके व्यापार के लिए प्रभावी मार्केटिंग रणनीतियां हैं: 1) सोशल मीडिया का नियमित उपयोग करें, 2) त्योहारों के दौरान छूट दें, 3) स्थानीय प्रभावशाली लोगों से जुड़ें, 4) ग्राहकों के लिए व्हाट्सएप समूह बनाएं।"
+                ],
+                finance: [
+                    "Financial tips for small businesses: 1) Keep separate business and personal accounts, 2) Track all expenses daily, 3) Maintain 3-6 months emergency fund, 4) Use digital payment methods for better tracking, 5) File GST returns on time to avoid penalties.",
+                    "छोटे व्यापार के लिए वित्तीय सुझाव: 1) व्यापारिक और व्यक्तिगत खाते अलग रखें, 2) सभी खर्चों को दैनिक रूप से ट्रैक करें, 3) 3-6 महीने का आपातकालीन फंड बनाए रखें।"
+                ],
+                growth: [
+                    "Business growth strategies: 1) Focus on customer service excellence, 2) Ask for customer feedback regularly, 3) Expand product range based on demand, 4) Invest in staff training, 5) Use technology to automate routine tasks.",
+                    "व्यापार वृद्धि की रणनीति: 1) बेहतरीन ग्राहक सेवा पर ध्यान दें, 2) नियमित रूप से ग्राहकों की प्रतिक्रिया लें, 3) मांग के आधार पर उत्पाद श्रृंखला बढ़ाएं।"
+                ]
+            };
+
+            // Simple keyword matching for demo
+            const lowerQuestion = question.toLowerCase();
+            
+            if (lowerQuestion.includes('marketing') || lowerQuestion.includes('मार्केटिंग') || lowerQuestion.includes('advertisement')) {
+                return responses.marketing[Math.floor(Math.random() * responses.marketing.length)];
+            } else if (lowerQuestion.includes('money') || lowerQuestion.includes('finance') || lowerQuestion.includes('पैसा') || lowerQuestion.includes('वित्त')) {
+                return responses.finance[Math.floor(Math.random() * responses.finance.length)];
+            } else if (lowerQuestion.includes('growth') || lowerQuestion.includes('expand') || lowerQuestion.includes('वृद्धि')) {
+                return responses.growth[Math.floor(Math.random() * responses.growth.length)];
+            } else {
+                return `Thank you for your question: "${question}". For small businesses in India, I recommend focusing on: 1) Digital presence (social media, Google My Business), 2) Customer relationships, 3) Local partnerships, 4) Financial discipline, 5) Continuous learning. Would you like specific advice on any of these areas?`;
+            }
+        }
+
+        // Content generation function
+        function generateContent() {
+            const prompt = document.getElementById('content-prompt').value.trim();
+            if (!prompt) return;
+
+            const contentGrid = document.getElementById('content-grid');
+            
+            // Sample generated content
+            const content = [
+                {
+                    platform: 'Facebook/Instagram Post',
+                    text: `🎉 Special ${prompt}! 🎉\n\n✨ Limited time offer - Don't miss out!\n💰 Best prices guaranteed\n📞 Call now or DM for details\n\n#SpecialOffer #LocalBusiness #QualityProducts`,
+                    type: 'social'
+                },
+                {
+                    platform: 'WhatsApp Message',
+                    text: `🌟 ${prompt} 🌟\n\nHello! We have exciting news for you!\n\n💸 Special discount available\n🚀 Limited stock - Book now\n📲 Reply to this message to order\n\nThank you for choosing us! 🙏`,
+                    type: 'whatsapp'
+                },
+                {
+                    platform: 'Short Caption',
+                    text: `${prompt} ✨ Quality you trust, prices you love! #LocalBusiness #TrustedService`,
+                    type: 'caption'
+                }
+            ];
+
+            // Clear previous content
+            contentGrid.innerHTML = '';
+
+            // Add generated content
+            content.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'content-card';
+                card.innerHTML = `
+                    <h4>${item.platform}</h4>
+                    <p style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; white-space: pre-line;">${item.text}</p>
+                    <div class="social-buttons">
+                        <button class="social-btn whatsapp" onclick="shareContent('whatsapp', '${encodeURIComponent(item.text)}')">📱 WhatsApp</button>
+                        <button class="social-btn facebook" onclick="shareContent('facebook', '${encodeURIComponent(item.text)}')">📘 Facebook</button>
+                        <button class="social-btn twitter" onclick="shareContent('twitter', '${encodeURIComponent(item.text)}')">🐦 Twitter</button>
+                        <button class="social-btn instagram" onclick="copyToClipboard('${encodeURIComponent(item.text)}')">📸 Copy</button>
+                    </div>
+                `;
+                contentGrid.appendChild(card);
+            });
+        }
+
+        // Social sharing functions
+        function shareContent(platform, text) {
+            const decodedText = decodeURIComponent(text);
+            
+            switch(platform) {
+                case 'whatsapp':
+                    window.open(`https://wa.me/?text=${encodeURIComponent(decodedText)}`, '_blank');
+                    break;
+                case 'facebook':
+                    window.open(`https://www.facebook.com/sharer/sharer.php?quote=${encodeURIComponent(decodedText)}`, '_blank');
+                    break;
+                case 'twitter':
+                    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(decodedText)}`, '_blank');
+                    break;
+            }
+        }
+
+        function copyToClipboard(text) {
+            const decodedText = decodeURIComponent(text);
+            navigator.clipboard.writeText(decodedText).then(() => {
+                alert('Content copied to clipboard! You can paste it on Instagram or any other platform.');
+            });
+        }
+
+        // Enter key support
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        document.getElementById('content-prompt').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateContent();
+            }
+        });
+    </script>
+</body>
+</html>
